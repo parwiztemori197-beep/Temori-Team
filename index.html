@@ -7,164 +7,80 @@
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
-  body {
-    background: #000;
-    color: #fff;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+  body { background: #000; color: #fff; min-height: 100vh; overflow-x: hidden; }
 
   /* ===== هدر برند ===== */
   .brand-header {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 10px 14px;
-    background: #050505;
-    border-bottom: 1px solid #1a1a1a;
+    padding: 10px 14px; background: #050505; border-bottom: 1px solid #1a1a1a;
     position: sticky; top: 0; z-index: 60;
   }
   .brand-header .logo {
     display: flex; align-items: center; gap: 8px;
-    font-weight: bold;
-    font-size: 16px;
+    font-weight: bold; font-size: 16px;
     background: linear-gradient(90deg, #ff1a1a, #ff8c00);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
-  .brand-header .logo .icon {
-    font-size: 20px;
-    -webkit-text-fill-color: initial;
-  }
-  .brand-header .powered {
-    font-size: 10px;
-    color: #777;
-  }
+  .brand-header .logo .icon { font-size: 20px; -webkit-text-fill-color: initial; }
+  .brand-header .powered { font-size: 10px; color: #777; }
 
   /* ===== پلیر بالا ===== */
-  .player-section {
-    background: #000;
-    padding: 8px 12px 12px;
-    border-bottom: 1px solid #1a1a1a;
-  }
+  .player-section { background: #000; padding: 8px 12px 12px; border-bottom: 1px solid #1a1a1a; }
   .video-box {
-    position: relative;
-    width: 100%;
-    height: 215px;
-    background: #000;
-    border-radius: 8px;
-    overflow: hidden;
-    border: 1px solid #111;
+    position: relative; width: 100%; height: 215px;
+    background: #000; border-radius: 8px; overflow: hidden; border: 1px solid #111;
   }
-  .video-box video {
-    width: 100%; height: 100%; object-fit: contain;
-    background: #000;
-  }
+  .video-box video { width: 100%; height: 100%; object-fit: contain; background: #000; }
   .video-box .loading {
-    position: absolute; inset: 0;
-    display: flex; flex-direction: column; gap: 8px;
-    justify-content: center; align-items: center;
-    color: #ff4444; font-size: 13px;
-    background: rgba(0,0,0,0.65);
-    text-align: center;
-    padding: 10px;
+    position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px;
+    justify-content: center; align-items: center; color: #ff4444; font-size: 13px;
+    background: rgba(0,0,0,0.65); text-align: center; padding: 10px;
   }
-  .video-box .loading .brand-mini {
-    font-size: 11px;
-    color: #666;
-  }
+  .video-box .loading .brand-mini { font-size: 11px; color: #666; }
 
-  /* کنترل‌های زیر ویدیو */
+  /* کنترل‌ها */
   .player-controls {
     display: flex; justify-content: space-between; align-items: center;
-    margin-top: 8px;
-    font-size: 13px;
+    margin-top: 8px; font-size: 13px;
   }
-  .controls-right {
-    display: flex; align-items: center; gap: 12px;
-  }
+  .controls-right { display: flex; align-items: center; gap: 12px; }
   .controls-right span { cursor: pointer; font-size: 16px; }
-  .live-indicator {
-    display: flex; align-items: center; gap: 6px;
-    color: #ccc; font-size: 13px;
-  }
-  .live-dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: #555;
-  }
+  .live-indicator { display: flex; align-items: center; gap: 6px; color: #ccc; font-size: 13px; }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #555; }
   .live-dot.on { background: #ff4444; animation: pulse 1s infinite; }
   @keyframes pulse { 50% { opacity: 0.3; } }
-
-  .auto-badge {
-    background: #ff1a1a;
-    color: #fff;
-    font-size: 10px;
-    padding: 2px 6px;
-    border-radius: 4px;
-  }
+  .auto-badge { background: #ff1a1a; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
 
   /* ===== گرید کانال‌ها ===== */
   .channels-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px 10px;
-    padding: 18px 12px 40px;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 18px 10px; padding: 18px 12px 40px;
   }
-  .channel {
-    text-align: center;
-    cursor: pointer;
-  }
+  .channel { text-align: center; cursor: pointer; }
   .channel .logo-box {
-    width: 100%;
-    aspect-ratio: 1/1;
-    border-radius: 22px;
+    width: 100%; aspect-ratio: 1/1; border-radius: 22px;
     display: flex; justify-content: center; align-items: center;
-    font-weight: bold;
-    color: #fff;
-    font-size: 13px;
-    border: 2px solid transparent;
-    transition: 0.25s;
-    overflow: hidden;
-    padding: 8px;
+    font-weight: bold; color: #fff; font-size: 12px;
+    border: 2px solid transparent; transition: 0.25s; overflow: hidden; padding: 6px;
   }
-  .channel .logo-box img {
-    width: 100%; height: 100%; object-fit: contain;
-  }
-  .channel.active .logo-box {
-    border-color: #ff1a1a;
-    box-shadow: 0 0 12px rgba(255,26,26,0.6);
-  }
-  .channel .name {
-    margin-top: 6px;
-    font-size: 12px;
-    color: #ddd;
-    line-height: 1.3;
-  }
+  .channel.active .logo-box { border-color: #ff1a1a; box-shadow: 0 0 12px rgba(255,26,26,0.6); }
+  .channel .name { margin-top: 6px; font-size: 11px; color: #ddd; line-height: 1.3; }
   .channel.active .name { color: #ff4444; }
 
-  /* ===== فوتر ===== */
   .footer {
-    text-align: center;
-    padding: 20px 12px 30px;
-    font-size: 12px;
-    color: #666;
-    border-top: 1px solid #111;
+    text-align: center; padding: 20px 12px 30px;
+    font-size: 12px; color: #666; border-top: 1px solid #111;
   }
-  .footer .brand {
-    color: #ff4444;
-    font-weight: bold;
-  }
+  .footer .brand { color: #ff4444; font-weight: bold; }
 </style>
 </head>
 <body>
 
-  <!-- هدر برند -->
   <div class="brand-header">
-    <div class="logo">
-      <span class="icon">📺</span> تیموری تیم
-    </div>
+    <div class="logo"><span class="icon">📺</span> تیموری تیم</div>
     <div class="powered">Temori Team Live</div>
   </div>
 
-  <!-- پلیر بالا -->
   <div class="player-section">
     <div class="video-box">
       <div class="loading" id="loadingMsg">
@@ -177,9 +93,7 @@
       <div class="controls-right">
         <span onclick="togglePlay()">▶</span>
         <span onclick="toggleMute()">🔊</span>
-        <div class="live-indicator">
-          زنده <span class="live-dot" id="liveDot"></span>
-        </div>
+        <div class="live-indicator">زنده <span class="live-dot" id="liveDot"></span></div>
       </div>
       <div class="controls-right">
         <span class="auto-badge">خودکار</span>
@@ -189,43 +103,41 @@
     </div>
   </div>
 
-  <!-- لیست کانال‌ها -->
   <div class="channels-grid" id="grid"></div>
 
-  <!-- فوتر -->
   <div class="footer">
     ساخته شده با ❤️ توسط <span class="brand">تیموری تیم</span> | Temori Team
   </div>
 
 <script>
   // ===== لیست کانال‌ها =====
-  // کافیه لینک m3u8 هر کانال رو توی url بذاری تا پخش بشه
   const channels = [
+    // --- کانال‌های با لینک واقعی (پخش می‌شن) ---
+    { name: 'طلوع', color: '#00695c', short: 'طلوع', url: 'https://tgn.bozztv.com/eshgtv-dvrfl05/gin-tolohd/tracks-v1a1/mono.m3u8' },
+    { name: 'طلوع نیوز', color: '#ff1a1a', short: 'TOLOnews', url: 'https://tgn.bozztv.com/eshgtv-dvrfl05/gin-tolonews/index.m3u8' },
+    { name: 'فضا', color: '#4a148c', short: 'فضا', url: 'https://operativmm.az/tvs/space/stream8/index.m3u8' },
+    { name: 'افغانستان اینترنشنال', color: '#0d47a1', short: 'AF Intl', url: 'https://hls.afintl.com/hls/stream.m3u8' },
+    { name: 'تمدن', color: '#00838f', short: 'تمدن', url: 'https://hls.tamadon.live/hls/stream.m3u8' },
+    { name: 'ABN افغانستان', color: '#283593', short: 'ABN', url: 'https://mediaserver.abnvideos.com/streams/abnafghanistan.m3u8' },
+
+    // --- کانال‌های بدون لینک (بعداً لینک بذار) ---
     { name: 'صلح اسپورت', color: '#6a1b7a', short: 'solh', url: '' },
     { name: 'پرشینا اسپورت ۳', color: '#3d8b1f', short: 'SPORTS3', url: '' },
     { name: 'پرشینا اسپورت ۲', color: '#a8a06b', short: 'SPORTS2', url: '' },
     { name: 'پرشینا اسپورت', color: '#0aa3d6', short: 'SPORTS', url: '' },
-
-    { name: 'طلوع نیوز', color: '#ff1a1a', short: 'TOLOnews', url: '' },
-    { name: 'طلوع', color: '#00695c', short: 'طلوع', url: '' },
     { name: 'جیم اسپورت', color: '#00a8e8', short: 'GEM', url: '' },
     { name: 'AF اسپورت', color: '#f9c80e', short: 'AF', url: '' },
-
     { name: 'شبکه یک', color: '#b71c1c', short: '۱', url: '' },
     { name: 'آریانا نیوز', color: '#1565c0', short: 'ariananews', url: '' },
     { name: 'آریانا', color: '#1a237e', short: 'ATN', url: '' },
     { name: 'لمر', color: '#1e88e5', short: 'لمر', url: '' },
-
     { name: 'استقلال', color: '#5d4037', short: 'استقلال', url: '' },
     { name: 'آمو', color: '#00acc1', short: 'آمو', url: '' },
-    { name: 'فضا', color: '#4a148c', short: 'فضا', url: '' },
     { name: 'آرزو', color: '#e53935', short: 'آرزو', url: '' },
-
     { name: 'شبکه سه ایران', color: '#d81b60', short: 'سه', url: '' },
     { name: 'ورزش', color: '#757575', short: 'ورزش', url: '' },
     { name: 'ملی اسپورت', color: '#0288d1', short: 'ملی', url: '' },
     { name: 'ملی', color: '#43a047', short: 'ملی', url: '' },
-
     { name: 'معراج', color: '#00897b', short: 'معراج', url: '' },
     { name: 'ورزش تاجیکستان', color: '#283593', short: 'SPORT', url: '' },
     { name: 'فوتبال تاجیکستان', color: '#4fc3f7', short: 'ФУТБОЛ', url: '' }
@@ -237,15 +149,11 @@
   const liveDot = document.getElementById('liveDot');
   let hls = null;
 
-  // ساخت کارت‌ها
   channels.forEach((ch, i) => {
     const el = document.createElement('div');
     el.className = 'channel';
-    el.dataset.index = i;
     el.innerHTML = `
-      <div class="logo-box" style="background:${ch.color}">
-        ${ch.short}
-      </div>
+      <div class="logo-box" style="background:${ch.color}">${ch.short}</div>
       <div class="name">${ch.name}</div>
     `;
     el.onclick = () => selectChannel(i, el);
@@ -255,8 +163,8 @@
   function selectChannel(index, el) {
     document.querySelectorAll('.channel').forEach(c => c.classList.remove('active'));
     el.classList.add('active');
-
     const ch = channels[index];
+
     if (!ch.url) {
       loadingMsg.style.display = 'flex';
       loadingMsg.innerHTML = `<div>لینک پخش «${ch.name}» هنوز تنظیم نشده</div><div class="brand-mini">تیموری تیم</div>`;
@@ -300,18 +208,9 @@
     }
   }
 
-  // ===== کنترل‌های پلیر =====
-  function togglePlay() {
-    if (video.paused) video.play().catch(()=>{});
-    else video.pause();
-  }
-  function toggleMute() {
-    video.muted = !video.muted;
-  }
-  function goFullscreen() {
-    if (video.requestFullscreen) video.requestFullscreen();
-  }
+  function togglePlay() { if (video.paused) video.play().catch(()=>{}); else video.pause(); }
+  function toggleMute() { video.muted = !video.muted; }
+  function goFullscreen() { if (video.requestFullscreen) video.requestFullscreen(); }
 </script>
-
 </body>
 </html>
