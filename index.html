@@ -32,6 +32,7 @@
     justify-content: center; align-items: center; color: #ff4444; font-size: 13px;
     background: rgba(0,0,0,0.65); text-align: center; padding: 10px;
   }
+  .video-box .loading .brand-mini { font-size: 11px; color: #666; }
 
   .player-controls {
     display: flex; justify-content: space-between; align-items: center;
@@ -43,6 +44,21 @@
   .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #555; }
   .live-dot.on { background: #ff4444; animation: pulse 1s infinite; }
   @keyframes pulse { 50% { opacity: 0.3; } }
+
+  .tabs {
+    display: flex; gap: 8px; padding: 10px 12px;
+    overflow-x: auto; border-bottom: 1px solid #1a1a1a;
+  }
+  .tab {
+    padding: 8px 16px; border-radius: 20px;
+    background: #151515; color: #aaa;
+    font-size: 13px; cursor: pointer;
+    white-space: nowrap; border: 1px solid #222;
+  }
+  .tab.active {
+    background: linear-gradient(90deg, #ff1a1a, #ff8c00);
+    color: #fff; border-color: transparent;
+  }
 
   .channels-grid {
     display: grid; grid-template-columns: repeat(4, 1fr);
@@ -79,7 +95,10 @@
 
   <div class="player-section">
     <div class="video-box">
-      <div class="loading" id="loadingMsg">در حال بارگذاری لیست کانال‌ها...</div>
+      <div class="loading" id="loadingMsg">
+        <div>کانال مورد نظر رو انتخاب کن</div>
+        <div class="brand-mini">تیموری تیم</div>
+      </div>
       <video id="video" controls playsinline></video>
     </div>
     <div class="player-controls">
@@ -94,6 +113,13 @@
     </div>
   </div>
 
+  <!-- تب‌ها -->
+  <div class="tabs">
+    <div class="tab active" data-tab="af" onclick="switchTab('af')">🇦🇫 افغانستان</div>
+    <div class="tab" data-tab="special" onclick="switchTab('special')">⭐ فضا و باربد</div>
+    <div class="tab" data-tab="gem" onclick="switchTab('gem')">🌍 گروه GEM</div>
+  </div>
+
   <div class="status-bar" id="statusBar">در حال دریافت لیست...</div>
   <div class="channels-grid" id="grid"></div>
 
@@ -102,8 +128,39 @@
   </div>
 
 <script>
-  // ===== آدرس لیست رسمی کانال‌های افغانستان =====
-  const M3U_URL = 'https://iptv-org.github.io/iptv/countries/af.m3u';
+  // ===== لیست‌های M3U =====
+  const M3U_AF = 'https://iptv-org.github.io/iptv/countries/af.m3u';
+
+  // ===== کانال‌های ویژه (فضا و باربد) =====
+  const SPECIAL_LIST = [
+    { name: 'فضا', color: '#4a148c', short: 'فضا', url: 'https://operativmm.az/tvs/space/stream8/index.m3u8' },
+    { name: 'فضا (پشتیبان)', color: '#6a1b9a', short: 'فضا ۲', url: 'http://45.171.64.30:6060/play/a04n/index.m3u8' },
+    { name: 'باربد', color: '#8e24aa', short: 'باربد', url: '' },
+    { name: 'باربد (پشتیبان)', color: '#ab47bc', short: 'باربد ۲', url: '' }
+  ];
+
+  // ===== گروه GEM =====
+  const GEM_LIST = [
+    { name: 'GEM Series', logo: '', url: 'https://ca-rt.onetv.app/gemseries/index-0.m3u8' },
+    { name: 'GEM Series +', logo: '', url: 'https://ca-rt.onetv.app/gemseriesplus/index-0.m3u8' },
+    { name: 'GEM TV', logo: '', url: 'https://ca-rt.onetv.app/gemtv/index-0.m3u8' },
+    { name: 'GEM Sport', logo: '', url: 'https://ca-rt.onetv.app/gemsport/index-0.m3u8' },
+    { name: 'GEM Sport 2', logo: '', url: 'https://ca-rt.onetv.app/gemsport2/index-0.m3u8' },
+    { name: 'GEM Drama', logo: '', url: 'https://ca-rt.onetv.app/gemdrama/index-0.m3u8' },
+    { name: 'GEM Film', logo: '', url: 'https://ca-rt.onetv.app/gemfilm/index-0.m3u8' },
+    { name: 'GEM Life', logo: '', url: 'https://ca-rt.onetv.app/gemlife/index-0.m3u8' },
+    { name: 'GEM Junior', logo: '', url: 'https://ca-rt.onetv.app/gemjunior/index-0.m3u8' },
+    { name: 'GEM Kids', logo: '', url: 'https://ca-rt.onetv.app/gemkids/index-0.m3u8' },
+    { name: 'GEM Bollywood', logo: '', url: 'https://ca-rt.onetv.app/gembollywood/index-0.m3u8' },
+    { name: 'GEM River', logo: '', url: 'https://ca-rt.onetv.app/gemriver/index-0.m3u8' },
+    { name: 'GEM Rubix', logo: '', url: 'https://ca-rt.onetv.app/gemrubix/index-0.m3u8' },
+    { name: 'GEM Onyx', logo: '', url: 'https://ca-rt.onetv.app/gemonyx/index-0.m3u8' },
+    { name: 'GEM Nature', logo: '', url: 'https://ca-rt.onetv.app/gemnature/index-0.m3u8' },
+    { name: 'GEM Food', logo: '', url: 'https://ca-rt.onetv.app/gemfood/index-0.m3u8' },
+    { name: 'GEM Fit', logo: '', url: 'https://ca-rt.onetv.app/gemfit/index-0.m3u8' },
+    { name: 'GEM Kurd', logo: '', url: 'https://ca-rt.onetv.app/gemkurd/index-0.m3u8' },
+    { name: 'GEM MIFA', logo: '', url: 'https://ca-rt.onetv.app/gemmifa/index-0.m3u8' }
+  ];
 
   const grid = document.getElementById('grid');
   const video = document.getElementById('video');
@@ -111,9 +168,11 @@
   const liveDot = document.getElementById('liveDot');
   const statusBar = document.getElementById('statusBar');
   let hls = null;
-  let channels = [];
+  let currentTab = 'af';
+  let afChannels = [];
+  let specialChannels = SPECIAL_LIST.map(s => ({ ...s }));
+  let gemChannels = GEM_LIST.map(g => ({ ...g }));
 
-  // رنگ‌های رندوم برای کانال‌ها
   const colors = ['#b71c1c','#0d47a1','#1b5e20','#4a148c','#e65100','#006064','#880e4f','#283593','#33691e','#bf360c'];
   function getColor(str) {
     let hash = 0;
@@ -121,14 +180,34 @@
     return colors[hash % colors.length];
   }
 
-  // ===== خواندن فایل M3U =====
-  async function loadChannels() {
+  // ===== تست سلامت لینک =====
+  async function isAlive(url) {
+    if (!url) return false;
     try {
-      const res = await fetch(M3U_URL);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 4000);
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: { 'Range': 'bytes=0-1023' },
+        signal: controller.signal
+      });
+      clearTimeout(timeout);
+      return res.ok || res.status === 206;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // ===== خواندن M3U افغانستان =====
+  async function loadAfChannels() {
+    try {
+      statusBar.innerText = 'در حال دریافت لیست افغانستان...';
+      const res = await fetch(M3U_AF);
       const text = await res.text();
       const lines = text.split('\n');
 
       let current = null;
+      const temp = [];
       lines.forEach(line => {
         line = line.trim();
         if (line.startsWith('#EXTINF:')) {
@@ -139,30 +218,72 @@
           current = { name, logo, url: '' };
         } else if (line && !line.startsWith('#') && current) {
           current.url = line;
-          channels.push(current);
+          temp.push(current);
           current = null;
         }
       });
 
-      // فیلتر کانال‌هایی که URL دارند
-      channels = channels.filter(c => c.url);
-      statusBar.innerText = `✅ ${channels.length} کانال پیدا شد`;
+      const valid = temp.filter(c => c.url);
+      statusBar.innerText = `🔍 در حال تست ${valid.length} کانال افغانستان...`;
+
+      const checked = await Promise.all(valid.map(async ch => {
+        const ok = await isAlive(ch.url);
+        return ok ? ch : null;
+      }));
+
+      afChannels = checked.filter(Boolean);
+      statusBar.innerText = `✅ ${afChannels.length} کانال افغانستان سالم`;
       renderChannels();
     } catch (e) {
-      statusBar.innerText = '❌ خطا در دریافت لیست: ' + e.message;
+      statusBar.innerText = '❌ خطا در دریافت لیست افغانستان';
     }
   }
 
+  // ===== تست فضا و باربد =====
+  async function testSpecialChannels() {
+    statusBar.innerText = `🔍 در حال تست کانال‌های ویژه...`;
+    const checked = await Promise.all(specialChannels.map(async ch => {
+      if (!ch.url) return ch; // باربد بدون لینک رو نگه دار
+      const ok = await isAlive(ch.url);
+      return ok ? ch : null;
+    }));
+    specialChannels = checked.filter(Boolean);
+    statusBar.innerText = `✅ ${specialChannels.length} کانال ویژه`;
+    renderChannels();
+  }
+
+  // ===== تست GEM =====
+  async function testGemChannels() {
+    statusBar.innerText = `🔍 در حال تست ${gemChannels.length} کانال GEM...`;
+    const checked = await Promise.all(gemChannels.map(async ch => {
+      const ok = await isAlive(ch.url);
+      return ok ? ch : null;
+    }));
+    gemChannels = checked.filter(Boolean);
+    statusBar.innerText = `✅ ${gemChannels.length} کانال GEM سالم`;
+    renderChannels();
+  }
+
+  function getCurrentList() {
+    if (currentTab === 'af') return afChannels;
+    if (currentTab === 'special') return specialChannels;
+    return gemChannels;
+  }
+
   function renderChannels() {
+    const list = getCurrentList();
     grid.innerHTML = '';
-    channels.forEach((ch, i) => {
+    if (list.length === 0) {
+      statusBar.innerText = '⚠️ هیچ کانال سالمی در این بخش پیدا نشد';
+      return;
+    }
+    list.forEach((ch, i) => {
       const el = document.createElement('div');
       el.className = 'channel';
-      const color = getColor(ch.name);
+      const color = ch.color || getColor(ch.name);
       const logoHtml = ch.logo
-        ? `<img src="${ch.logo}" onerror="this.style.display='none';this.parentNode.innerText='${ch.name.substring(0,4)}'" />`
-        : ch.name.substring(0, 4);
-
+        ? `<img src="${ch.logo}" onerror="this.style.display='none';this.parentNode.innerText='${ch.short || ch.name.substring(0,4)}'" />`
+        : (ch.short || ch.name.substring(0, 4));
       el.innerHTML = `
         <div class="logo-box" style="background:${color}">${logoHtml}</div>
         <div class="name">${ch.name}</div>
@@ -175,9 +296,20 @@
   function selectChannel(index, el) {
     document.querySelectorAll('.channel').forEach(c => c.classList.remove('active'));
     el.classList.add('active');
-    const ch = channels[index];
+    const ch = getCurrentList()[index];
+
+    if (!ch.url) {
+      loadingMsg.style.display = 'flex';
+      loadingMsg.innerHTML = `<div>لینک پخش «${ch.name}» هنوز تنظیم نشده</div><div class="brand-mini">تیموری تیم</div>`;
+      liveDot.classList.remove('on');
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      return;
+    }
+
     loadingMsg.style.display = 'flex';
-    loadingMsg.innerText = `در حال اتصال به ${ch.name}...`;
+    loadingMsg.innerHTML = `<div>در حال اتصال به ${ch.name}...</div><div class="brand-mini">تیموری تیم</div>`;
     liveDot.classList.add('on');
 
     if (hls) { hls.destroy(); hls = null; }
@@ -193,7 +325,7 @@
       hls.on(Hls.Events.ERROR, (e, data) => {
         if (data.fatal) {
           loadingMsg.style.display = 'flex';
-          loadingMsg.innerText = '❌ پخش قطع شد یا لینک در دسترس نیست';
+          loadingMsg.innerHTML = `<div>❌ پخش قطع شد یا لینک در دسترس نیست</div><div class="brand-mini">تیموری تیم</div>`;
           liveDot.classList.remove('on');
         }
       });
@@ -208,12 +340,26 @@
     }
   }
 
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelector(`.tab[data-tab="${tab}"]`).classList.add('active');
+
+    if (tab === 'gem' && gemChannels.length === GEM_LIST.length) {
+      testGemChannels();
+    } else if (tab === 'special' && specialChannels.length === SPECIAL_LIST.length) {
+      testSpecialChannels();
+    } else {
+      renderChannels();
+    }
+  }
+
   function togglePlay() { if (video.paused) video.play().catch(()=>{}); else video.pause(); }
   function toggleMute() { video.muted = !video.muted; }
   function goFullscreen() { if (video.requestFullscreen) video.requestFullscreen(); }
 
   // شروع
-  loadChannels();
+  loadAfChannels();
 </script>
 </body>
 </html>
