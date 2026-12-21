@@ -9,7 +9,6 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
   body { background: #000; color: #fff; min-height: 100vh; overflow-x: hidden; }
 
-  /* ===== هدر برند ===== */
   .brand-header {
     display: flex; justify-content: space-between; align-items: center;
     padding: 10px 14px; background: #050505; border-bottom: 1px solid #1a1a1a;
@@ -24,7 +23,6 @@
   .brand-header .logo .icon { font-size: 20px; -webkit-text-fill-color: initial; }
   .brand-header .powered { font-size: 10px; color: #777; }
 
-  /* ===== پلیر بالا ===== */
   .player-section { background: #000; padding: 8px 12px 12px; border-bottom: 1px solid #1a1a1a; }
   .video-box {
     position: relative; width: 100%; height: 215px;
@@ -38,7 +36,6 @@
   }
   .video-box .loading .brand-mini { font-size: 11px; color: #666; }
 
-  /* کنترل‌ها */
   .player-controls {
     display: flex; justify-content: space-between; align-items: center;
     margin-top: 8px; font-size: 13px;
@@ -51,7 +48,6 @@
   @keyframes pulse { 50% { opacity: 0.3; } }
   .auto-badge { background: #ff1a1a; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
 
-  /* ===== گرید کانال‌ها ===== */
   .channels-grid {
     display: grid; grid-template-columns: repeat(4, 1fr);
     gap: 18px 10px; padding: 18px 12px 40px;
@@ -110,22 +106,37 @@
   </div>
 
 <script>
-  // ===== لیست کانال‌ها =====
+  // ===== لیست کامل کانال‌ها =====
   const channels = [
-    // --- کانال‌های با لینک واقعی (پخش می‌شن) ---
+    // ===== افغانستان (لینک‌های تلاش‌شده) =====
+    { name: 'TOLOnews', color: '#ff1a1a', short: 'TOLOnews', url: 'https://tgn.bozztv.com/eshgtv-dvrfl05/gin-tolonews/index.m3u8' },
     { name: 'طلوع', color: '#00695c', short: 'طلوع', url: 'https://tgn.bozztv.com/eshgtv-dvrfl05/gin-tolohd/tracks-v1a1/mono.m3u8' },
-    { name: 'طلوع نیوز', color: '#ff1a1a', short: 'TOLOnews', url: 'https://tgn.bozztv.com/eshgtv-dvrfl05/gin-tolonews/index.m3u8' },
-    { name: 'فضا', color: '#4a148c', short: 'فضا', url: 'https://operativmm.az/tvs/space/stream8/index.m3u8' },
     { name: 'افغانستان اینترنشنال', color: '#0d47a1', short: 'AF Intl', url: 'https://hls.afintl.com/hls/stream.m3u8' },
     { name: 'تمدن', color: '#00838f', short: 'تمدن', url: 'https://hls.tamadon.live/hls/stream.m3u8' },
     { name: 'ABN افغانستان', color: '#283593', short: 'ABN', url: 'https://mediaserver.abnvideos.com/streams/abnafghanistan.m3u8' },
+    { name: 'فضا', color: '#4a148c', short: 'فضا', url: 'https://operativmm.az/tvs/space/stream8/index.m3u8' },
 
-    // --- کانال‌های بدون لینک (بعداً لینک بذار) ---
+    // ===== گروه GEM =====
+    { name: 'GEM Series', color: '#7b1fa2', short: 'GEM Series', url: 'https://ca-rt.onetv.app/gemseries/index-0.m3u8' },
+    { name: 'GEM Series +', color: '#9c27b0', short: 'GEM +', url: 'https://ca-rt.onetv.app/gemseriesplus/index-0.m3u8' },
+    { name: 'GEM TV', color: '#00a8e8', short: 'GEM TV', url: 'http://63.237.48.28/ios/GEM_TV/GEM_TV.m3u8' },
+    { name: 'GEM Sport', color: '#0aa3d6', short: 'GEM Sport', url: 'http://63.237.48.28/ios/GEM_SPORT/GEM_SPORT.m3u8' },
+    { name: 'GEM Sport 2', color: '#0288d1', short: 'GEM Sport2', url: 'http://63.237.48.28/ios/GEM_SPORT2/GEM_SPORT2.m3u8' },
+    { name: 'GEM USA', color: '#1565c0', short: 'GEM USA', url: 'http://63.237.48.28/ios/GEM_USA/GEM_USA.m3u8' },
+    { name: 'GEM Bollywood', color: '#e91e63', short: 'GEM Bolly', url: 'http://63.237.48.28/ios/GEM_BOLLYWOOD/GEM_BOLLYWOOD.m3u8' },
+    { name: 'GEM River', color: '#3f51b5', short: 'GEM River', url: 'http://63.237.48.28/ios/GEM_RIVER/GEM_RIVER.m3u8' },
+    { name: 'GEM Rubix', color: '#673ab7', short: 'GEM Rubix', url: 'http://63.237.48.28/ios/GEM_RUBIX/GEM_RUBIX.m3u8' },
+    { name: 'GEM Onyx', color: '#212121', short: 'GEM Onyx', url: 'http://63.237.48.28/ios/ONYX/ONYX.m3u8' },
+    { name: 'GEM Life', color: '#4caf50', short: 'GEM Life', url: 'http://63.237.48.28/ios/GEL_LIFE/GEL_LIFE.m3u8' },
+    { name: 'GEM Kurd', color: '#ff5722', short: 'GEM Kurd', url: 'http://63.237.48.28/ios/GEM_KURD/GEM_KURD.m3u8' },
+    { name: 'GEM Junior', color: '#ff9800', short: 'GEM Junior', url: 'http://63.237.48.28/ios/GEM_JUNIOR/GEM_JUNIOR.m3u8' },
+    { name: 'GEM MIFA', color: '#795548', short: 'GEM MIFA', url: 'http://63.237.48.28/ios/GEM_MIFA/GEM_MIFA.m3u8' },
+
+    // ===== بقیه کانال‌ها (بدون لینک) =====
     { name: 'صلح اسپورت', color: '#6a1b7a', short: 'solh', url: '' },
     { name: 'پرشینا اسپورت ۳', color: '#3d8b1f', short: 'SPORTS3', url: '' },
     { name: 'پرشینا اسپورت ۲', color: '#a8a06b', short: 'SPORTS2', url: '' },
     { name: 'پرشینا اسپورت', color: '#0aa3d6', short: 'SPORTS', url: '' },
-    { name: 'جیم اسپورت', color: '#00a8e8', short: 'GEM', url: '' },
     { name: 'AF اسپورت', color: '#f9c80e', short: 'AF', url: '' },
     { name: 'شبکه یک', color: '#b71c1c', short: '۱', url: '' },
     { name: 'آریانا نیوز', color: '#1565c0', short: 'ariananews', url: '' },
